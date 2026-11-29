@@ -93,7 +93,7 @@ def shell_context(page: str, locales: list[str], canonical_path: str) -> dict[st
 
 def page_context(page: str, locales: list[str]) -> tuple[str, dict[str, Any]]:
     if page == 'index':
-        return 'web/templates/menu.jinja', {
+        return 'web/templates/latin-generic.jinja', {
             'body_template': 'web/pages/index.jinja',
             'text': load_json(version_management.bestlocalized(f'/pages/{page}.json', locales)),
         }
