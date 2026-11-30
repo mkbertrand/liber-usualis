@@ -1,3 +1,7 @@
+#content-container {
+	container-type: inline-size;
+}
+
 .aureus {
 	border-top: 1px solid var(--content-text-color);
 	border-bottom: 1px solid var(--content-text-color);
@@ -29,4 +33,48 @@ table.big-table td {
 
 tr.major-row td {
 	border-top: 1px solid var(--content-text-color);
+}
+
+/* The Aureus numerus to Epacta tables are one long pair of rows; when they no longer fit, list the pairs downward in
+   two columns instead */
+@container (max-width: 660px) {
+	table.aureus-stacked tbody {
+		display: grid;
+		grid-template-columns: auto auto;
+		grid-auto-flow: row dense;
+		justify-content: center;
+		column-gap: 24px;
+	}
+
+	table.aureus-stacked tr {
+		display: contents;
+	}
+
+	table.aureus-stacked tr:nth-child(1) > * {
+		grid-column: 1;
+	}
+
+	table.aureus-stacked tr:nth-child(2) > * {
+		grid-column: 2;
+	}
+
+	table.aureus-stacked td {
+		width: auto;
+	}
+}
+
+/* Turn the long column headings of the paschal tables sideways so the columns can be as narrow as their dates; what
+   still does not fit scrolls inside .table-scroll */
+@container (max-width: 820px) {
+	table.big-table {
+		font-size: 14px;
+	}
+
+	table.big-table th {
+		width: auto;
+		writing-mode: vertical-lr;
+		transform: rotate(180deg);
+		text-align: left;
+		vertical-align: bottom;
+	}
 }

@@ -61,7 +61,7 @@
 	font-variant: small-caps;
 	font-weight: normal;
 	color: var(--rubric);
-	font-size: 22px;
+	font-size: 24px;
 	text-align: center;
 	margin-bottom: 0;
   break-after: avoid;
@@ -72,7 +72,7 @@
 	font-variant: small-caps;
 	font-weight: normal;
 	color: var(--rubric);
-	font-size: 22px;
+	font-size: 24px;
 	text-align: center;
 	margin: 0;
   break-after: avoid;

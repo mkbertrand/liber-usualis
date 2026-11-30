@@ -76,6 +76,7 @@ def page_title(page: str, locales: list[str]) -> str:
     for locale in locales:
         if os.path.exists(f'web/locales/{locale}/resources/page-titles.json'):
             titles = load_json(f'web/locales/{locale}/resources/page-titles.json')
+            break
     return titles.get(page, '')
 
 def is_mobile(user_agent: str) -> bool:
@@ -93,7 +94,7 @@ def shell_context(page: str, locales: list[str], canonical_path: str) -> dict[st
 
 def page_context(page: str, locales: list[str]) -> tuple[str, dict[str, Any]]:
     if page == 'index':
-        return 'web/templates/menu.jinja', {
+        return 'web/templates/latin-generic.jinja', {
             'body_template': 'web/pages/index.jinja',
             'text': load_json(version_management.bestlocalized(f'/pages/{page}.json', locales)),
         }
