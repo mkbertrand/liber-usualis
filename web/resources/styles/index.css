@@ -39,7 +39,7 @@
 
 /* The link row switches layout on the column's width, not the window's: the column is min(100vw, 75vh) wide, so
    short desktop windows make it narrow too */
-#home-screen {
+#content-container {
   container-type: inline-size;
 }
 

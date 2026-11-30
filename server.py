@@ -76,6 +76,7 @@ def page_title(page: str, locales: list[str]) -> str:
     for locale in locales:
         if os.path.exists(f'web/locales/{locale}/resources/page-titles.json'):
             titles = load_json(f'web/locales/{locale}/resources/page-titles.json')
+            break
     return titles.get(page, '')
 
 def is_mobile(user_agent: str) -> bool:
