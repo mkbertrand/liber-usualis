@@ -54,3 +54,19 @@ table {
 th {
   font-weight: normal;
 }
+
+/* Wraps a table too wide for narrow screens so that it scrolls on its own instead of widening the page */
+.table-scroll {
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+}
+
+/* Keeps the row labels in view while the rest of the table scrolls. Only for tables whose first cell in every row is
+   the label column, i.e. without rowspans in the first column. */
+.table-scroll-sticky-first-column tr > :first-child {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+	background-color: var(--content-background-color);
+}

@@ -1,3 +1,7 @@
+#content-container {
+	container-type: inline-size;
+}
+
 .latin-content {
 	margin-bottom: 20px;
 }
@@ -33,10 +37,19 @@ th {
 
 .table-expl {
 	font-size: 14px;
-	max-width: 100px;
+	text-align: left;
+	hyphens: none;
 }
 
 .rotate {
 	writing-mode: vertical-lr;
 	text-orientation: sideways;
+}
+
+/* Let the row labels wrap so that more of the table is visible beside them */
+@container (max-width: 600px) {
+	th:not(.rotate) {
+		white-space: normal;
+		min-width: 7em;
+	}
 }
