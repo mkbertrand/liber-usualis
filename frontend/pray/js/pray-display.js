@@ -32,6 +32,8 @@ function writeJSON(key, value) {
 
 export function makeDisplayStore() {
   const displayParameters = signal({...DEFAULT_DISPLAY_PARAMETERS, ...readJSON(DISPLAY_PARAMETERS_KEY, {})});
+  // Whether each panel and menu is open. The browser opens and closes them (they are popovers and dialogs), and
+  // pray-view.js reports each change here, for what depends on it: the ordo panel's session and the bars' collapsing.
   const optionsPanelOpen = signal(false);
   const ordoPanelOpen = signal(false);
   const ritesMenuOpen = signal(false);
@@ -52,29 +54,17 @@ export function makeDisplayStore() {
     setDisplayParameter: (key, value) => {
       displayParameters.value = {...displayParameters.value, [key]: value};
     },
-    toggleOptionsPanel: () => {
-      optionsPanelOpen.value = !optionsPanelOpen.value;
+    setOptionsPanelOpen: (open) => {
+      optionsPanelOpen.value = open;
     },
-    closeOptionsPanel: () => {
-      optionsPanelOpen.value = false;
+    setOrdoPanelOpen: (open) => {
+      ordoPanelOpen.value = open;
     },
-    toggleOrdoPanel: () => {
-      ordoPanelOpen.value = !ordoPanelOpen.value;
+    setRitesMenuOpen: (open) => {
+      ritesMenuOpen.value = open;
     },
-    closeOrdoPanel: () => {
-      ordoPanelOpen.value = false;
-    },
-    toggleRitesMenu: () => {
-      ritesMenuOpen.value = !ritesMenuOpen.value;
-    },
-    closeRitesMenu: () => {
-      ritesMenuOpen.value = false;
-    },
-    toggleHourPicker: () => {
-      hourPickerOpen.value = !hourPickerOpen.value;
-    },
-    closeHourPicker: () => {
-      hourPickerOpen.value = false;
+    setHourPickerOpen: (open) => {
+      hourPickerOpen.value = open;
     },
     // Saves the display parameters whenever they change
     persist: () => {

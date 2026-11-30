@@ -1,21 +1,21 @@
-/* The options and ordo panels: one set of rules, so the two always look and behave the same */
-#options-panel-background, #ordo-panel-background {
-	/* Placed explicitly: covers the page below the header, wherever the element sits in the markup */
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background-color: var(--overlay-background-color);
+/* The options and ordo panels: one set of rules, so the two always look and behave the same. Each is a <dialog>
+   (see pray.jinja): a modal dialog on desktops, a popover sheet on touch devices. */
+.overlay-panel {
+	/* Undo the browser's dialog and popover styles */
 	margin: 0;
 	padding: 0;
-	/* Above the second bar and banners (1), below the top bar and rites menu (3) */
-	z-index: 1000;
+	border: none;
+	color: inherit;
+	position: fixed;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	box-sizing: border-box;
+	background-color: var(--panel-background-color);
 }
 
 /* A dialog centered on the screen, scrolling inside if it is taller than the space below the header */
-#options-panel-wrapper, #ordo-panel-wrapper {
-	position: fixed;
+.overlay-panel:modal {
+	inset: auto;
 	left: 50vw;
 	top: calc((100vh + var(--top-bar-title-height) + var(--second-bar-height)) / 2);
 	transform: translate(-50%, -50%);
@@ -23,31 +23,46 @@
 	min-height: 65vh;
 	max-width: 100%;
 	max-height: calc(100vh - var(--top-bar-title-height) - var(--second-bar-height) - 40px);
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	box-sizing: border-box;
-	background-color: var(--panel-background-color);
 	border-radius: var(--component-border-radius);
 	box-shadow: var(--panel-shadow);
 }
 
-/* Narrow screens (same breakpoint as the compact top bar in top-bar.css): the second bar is at the bottom, and the
-   panel is a sheet filling the space between the bars, so both bars (and the buttons that close it) stay visible */
-@media (max-width: 1139px) {
-	#options-panel-background, #ordo-panel-background {
-		top: var(--top-bar-title-height);
-		bottom: var(--second-bar-height);
-	}
+/* Only behind the modal panel: around the popover sheet the page stays usable, so it isn't dimmed */
+.overlay-panel:modal::backdrop {
+	background-color: var(--overlay-background-color);
+}
 
-	#options-panel-wrapper, #ordo-panel-wrapper {
-		position: absolute;
-		inset: 0;
+/* The page behind a modal panel doesn't scroll; the gutter keeps it from shifting sideways as its scrollbar goes */
+html:has(.overlay-panel:modal) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+}
+
+/* Touch devices: a sheet filling the space between the bars, so both bars (and the buttons that close it) stay
+   usable. On wide screens the second bar is at the top, under the top bar. */
+.overlay-panel:popover-open {
+	inset: calc(var(--top-bar-title-height) + var(--second-bar-height)) 0 0 0;
+	width: auto;
+	height: auto;
+}
+
+/* Narrow screens (same breakpoint as the compact top bar in top-bar.css): the second bar is at the bottom, and the
+   panel is a sheet between the bars whichever way it is shown */
+@media (max-width: 1139px) {
+	.overlay-panel:popover-open, .overlay-panel:modal {
+		inset: var(--top-bar-title-height) 0 var(--second-bar-height) 0;
 		transform: none;
 		width: auto;
-		max-width: none;
+		height: auto;
 		min-height: 0;
+		max-width: none;
 		max-height: none;
 		border-radius: 0;
 		box-shadow: none;
+	}
+
+	/* The sheet covers everything between the bars, so there is nothing to dim */
+	.overlay-panel:modal::backdrop {
+		background-color: transparent;
 	}
 }

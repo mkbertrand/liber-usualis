@@ -46,7 +46,7 @@
         </div>
         <div id="second-bar-center-aligned-container" class="second-bar-container">
           {# Shown instead of the hours when the second bar is at the bottom of a narrow screen #}
-          <button id="hour-picker-button" class="ui-button ui-button-secondary" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="hour-picker">
+          <button id="hour-picker-button" class="ui-button ui-button-secondary" type="button" popovertarget="hour-picker">
             <span id="hour-picker-button-label"><span id="hour-picker-current">{{ current_rite_title|safe }}</span> <svg class="icon small-icon inline-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.24,164.24a6,6,0,0,1-8.48,0L128,88.49,52.24,164.24a6,6,0,0,1-8.48-8.48l80-80a6,6,0,0,1,8.48,0l80,80A6,6,0,0,1,212.24,164.24Z"/></svg></span>
           </button>
           {% for hour, hour_name in CURSUS_LINKS %}
@@ -59,19 +59,19 @@
           <a id="second-bar-next-matins-link" class="next-matins-link navigation-link" data-rite-link style="display: none">Matutinum &amp; Laudes (antic.)</a>
           {% endif %}
           <div class="top-bar-button-container">
-            <button id="rites-menu-toggle-button" class="navigation-link">
+            <button id="rites-menu-toggle-button" class="navigation-link" type="button" popovertarget="rites-menu-wrapper">
               <span>{{ text['more-rites-button'] }} <svg class="icon small-icon inline-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z"/></svg></span>
             </button>
           </div>
         </div>
         <div id="second-bar-right-aligned-container" class="second-bar-container">
           <div class="top-bar-button-container">
-            <button id="ordo-panel-toggle-button" class="ui-button ui-button-secondary">
+            <button id="ordo-panel-toggle-button" class="ui-button ui-button-secondary" type="button"{% if mobile %} popovertarget="ordo-panel-wrapper"{% endif %}>
               {{ text['ordo-button'] }}
             </button>
           </div>
           <div class="top-bar-button-container">
-            <button id="options-gear-button" class="ui-button icon-button ui-button-secondary" aria-label="{{ text['options-panel-button'] }}">
+            <button id="options-gear-button" class="ui-button icon-button ui-button-secondary" type="button"{% if mobile %} popovertarget="options-panel-wrapper"{% endif %} aria-label="{{ text['options-panel-button'] }}">
               <svg class="icon options-gear-icon" width="24" height="24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162ZM214,130.84c.06-1.89.06-3.79,0-5.68L229.33,106a6,6,0,0,0,1.11-5.29A105.34,105.34,0,0,0,219.76,74.9a6,6,0,0,0-4.53-3l-24.45-2.71q-1.93-2.07-4-4l-2.72-24.46a6,6,0,0,0-3-4.53,105.65,105.65,0,0,0-25.77-10.66A6,6,0,0,0,150,26.68l-19.2,15.37c-1.89-.06-3.79-.06-5.68,0L106,26.67a6,6,0,0,0-5.29-1.11A105.34,105.34,0,0,0,74.9,36.24a6,6,0,0,0-3,4.53L69.23,65.22q-2.07,1.94-4,4L40.76,72a6,6,0,0,0-4.53,3,105.65,105.65,0,0,0-10.66,25.77A6,6,0,0,0,26.68,106l15.37,19.2c-.06,1.89-.06,3.79,0,5.68L26.67,150.05a6,6,0,0,0-1.11,5.29A105.34,105.34,0,0,0,36.24,181.1a6,6,0,0,0,4.53,3l24.45,2.71q1.94,2.07,4,4L72,215.24a6,6,0,0,0,3,4.53,105.65,105.65,0,0,0,25.77,10.66,6,6,0,0,0,5.29-1.11L125.16,214c1.89.06,3.79.06,5.68,0l19.21,15.38a6,6,0,0,0,3.75,1.31,6.2,6.2,0,0,0,1.54-.2,105.34,105.34,0,0,0,25.76-10.68,6,6,0,0,0,3-4.53l2.71-24.45q2.07-1.93,4-4l24.46-2.72a6,6,0,0,0,4.53-3,105.49,105.49,0,0,0,10.66-25.77,6,6,0,0,0-1.11-5.29Zm-3.1,41.63-23.64,2.63a6,6,0,0,0-3.82,2,75.14,75.14,0,0,1-6.31,6.31,6,6,0,0,0-2,3.82l-2.63,23.63A94.28,94.28,0,0,1,155.14,218l-18.57-14.86a6,6,0,0,0-3.75-1.31h-.36a78.07,78.07,0,0,1-8.92,0,6,6,0,0,0-4.11,1.3L100.87,218a94.13,94.13,0,0,1-17.34-7.17L80.9,187.21a6,6,0,0,0-2-3.82,75.14,75.14,0,0,1-6.31-6.31,6,6,0,0,0-3.82-2l-23.63-2.63A94.28,94.28,0,0,1,38,155.14l14.86-18.57a6,6,0,0,0,1.3-4.11,78.07,78.07,0,0,1,0-8.92,6,6,0,0,0-1.3-4.11L38,100.87a94.13,94.13,0,0,1,7.17-17.34L68.79,80.9a6,6,0,0,0,3.82-2,75.14,75.14,0,0,1,6.31-6.31,6,6,0,0,0,2-3.82l2.63-23.63A94.28,94.28,0,0,1,100.86,38l18.57,14.86a6,6,0,0,0,4.11,1.3,78.07,78.07,0,0,1,8.92,0,6,6,0,0,0,4.11-1.3L155.13,38a94.13,94.13,0,0,1,17.34,7.17l2.63,23.64a6,6,0,0,0,2,3.82,75.14,75.14,0,0,1,6.31,6.31,6,6,0,0,0,3.82,2l23.63,2.63A94.28,94.28,0,0,1,218,100.86l-14.86,18.57a6,6,0,0,0-1.3,4.11,78.07,78.07,0,0,1,0,8.92,6,6,0,0,0,1.3,4.11L218,155.13A94.13,94.13,0,0,1,210.85,172.47Z"/></svg>
             </button>
           </div>
@@ -123,7 +123,8 @@
         <label class="chant-solesmes-option"><input type="checkbox" class="solesmes-lengths" /> {{ text['chant-solesmes'] }}</label>
       </div>
     </div>
-    <div id="rites-menu-wrapper" style="display: none">
+    {# A popover, placed under its button by rites-menu.css #}
+    <div id="rites-menu-wrapper" popover>
       <a class="rite-link" href="/{{ locale }}/officium/{{ date }}/officium-defunctorum/vesperae" data-rite-link data-prayer-type="officium" data-select="officium-defunctorum" data-occasion="vesperae">Officium Defunctorum (Ad Vesperas)</a>
       <a class="rite-link" href="/{{ locale }}/officium/{{ date }}/officium-defunctorum/matutinum-laudes" data-rite-link data-prayer-type="officium" data-select="officium-defunctorum" data-occasion="matutinum-laudes">Officium Defunctorum (Ad Matutinum et Laudes)</a>
       {% for rite_occasion, rite_name in [['psalmi-graduales', 'Psalmi Graduales'], ['psalmi-poenitentiales', 'Psalmi Pœnitentiales cum Litaniis'], ['litaniae-sanctorum', 'Litaniæ Sanctorum'], ['ordo-commendationis-animae', 'Ordo Commendationis Animæ'], ['formula-indulgentiam-articulo-mortis', 'Formula ad Impertiendam Indulgentiam Plenariam in Articulo Mortis']] %}
@@ -134,7 +135,7 @@
       <a class="rite-link" href="/{{ locale }}/ritus/{{ date }}/itinerarium" data-rite-link data-prayer-type="ritus" data-select="primarium" data-occasion="itinerarium">Itinerarium Clericorum</a>
     </div>
     {# The day's hours and the other rites, opened from the hour picker button when the second bar is at the bottom #}
-    <div id="hour-picker" style="display: none">
+    <div id="hour-picker" popover>
       <button id="hour-picker-return-to-current-button" class="return-to-current-button ui-button ui-button-secondary" type="button" data-title-template="{{ text['return-to-current-tooltip'] }}" style="display: none">{{ text['return-to-current-button'] }}</button>
       <div id="hour-picker-hours">
         {% for hour, hour_name in CURSUS_LINKS %}
@@ -175,94 +176,92 @@
         </a>
       </div>
     </div>
-    {# On mobile the panels are full-screen sheets (see pray-mobile.css), so they neither trap focus nor lock scrolling. #}
-    <div id="options-panel-background" style="display: none">
-      <div id="options-panel-wrapper"{% if not mobile %} data-trap-focus{% endif %}>
-        <div id="options-panel">
-          <h2>{{ text['options-panel-title'] }}</h2>
-          <h3>{{ text['display-title'] }}</h3>
-          {% if locale != 'la' %}
-          <div>
-            <input type="checkbox" id="translation-toggle" />
-            <label for="translation-toggle">{{ text['translation-toggle'] }}</label>
-          </div>
-          <div class="options-panel-option-with-range">
-            <input type="checkbox" id="side-by-side-toggle" />
-            <label for="side-by-side-toggle">{{ text['side-by-side-toggle'] }}</label>
-            <input type="range" id="side-by-side-latin-share" min="0.5" max="0.65" step="0.01" title="{{ text['side-by-side-latin-share'] }}" aria-label="{{ text['side-by-side-latin-share'] }}" />
-          </div>
-          {% endif %}
-          <div>
-            <input type="checkbox" id="chant-toggle" />
-            <label for="chant-toggle">{{ text['chant-toggle'] }}</label>
-          </div>
-          <div>
-            <input type="checkbox" id="play-chant-toggle" />
-            <label for="play-chant-toggle">{{ text['play-chant-toggle'] }}</label>
-          </div>
-          <div>
-            <input type="checkbox" id="priest-toggle" />
-            <label for="priest-toggle">{{ text['priest-toggle'] }}</label>
-          </div>
-          <div id="desired-select-wrapper" class="options-panel-section">
-            <div id="desired-select-container" class="options-panel-section">
-              <h3>{{ text['selection-title'] }}</h3>
-              {% for ambit_id, ambit_label, ambit_select, ambit_opt_tag in [['omnes', 'Officium', 'primarium', ''], ['diei', 'Officium diei', 'primarium', 'sine-ritibus'], ['officium-parvum-bmv', 'Officium Parvum B.M.V.', 'officium-parvum-bmv', ''], ['semper-cum-opbmv', 'Officium diei cum Officio Parvo B.M.V.', 'primarium', 'cum-opbmv']] %}
-                <div>
-                  <input type="radio" name="desired" autocomplete="off" value="{{ ambit_id }}" id="desired-select-{{ ambit_id }}" data-select="{{ ambit_select }}" data-opt-tag="{{ ambit_opt_tag }}" />
-                  <label for="desired-select-{{ ambit_id }}">{{ ambit_label }}</label>
-                </div>
-              {% endfor %}
-            </div>
-          </div>
-          <div class="options-panel-section">
-            <h3>{{ text['votive-office-select-title'] }}</h3>
-            <div id="votive-office-selection-inner" class="options-panel-section">
-              {% for votive, votive_name in [['de-sanctis-angelis', 'De Ss. Angelis.'], ['de-sanctis-apostolis', 'De Ss. Apostolis.'], ['de-joseph', 'De S. Joseph.'], ['de-eucharistiae-sacramento', 'De Ss. Eucharistiæ Sacramento.'], ['de-passione', 'De Passione D.N.J.C.'], ['de-immaculata-conceptione', 'De Immaculata Conceptione.']] %}
-                <div class="votive-office-entry">
-                  <input type="checkbox" value="{{ votive }}" id="votive-select-{{ votive }}" data-votive="{{ votive }}" />
-                  <label for="votive-select-{{ votive }}">{{ votive_name }}</label>
-                </div>
-              {% endfor %}
-            </div>
+    {# The panels are dialogs. On touch devices they are popovers, sheets between the bars (see overlay-panel.css) that
+       leave the page usable and close on a tap outside; elsewhere pray-view.js opens them as modal dialogs, which keep
+       focus inside and close on Escape or, with closedby, a click outside. #}
+    <dialog id="options-panel-wrapper" class="overlay-panel" aria-labelledby="options-panel-title"{% if mobile %} popover{% else %} closedby="any"{% endif %}>
+      <div id="options-panel">
+        <h2 id="options-panel-title">{{ text['options-panel-title'] }}</h2>
+        <h3>{{ text['display-title'] }}</h3>
+        {% if locale != 'la' %}
+        <div>
+          <input type="checkbox" id="translation-toggle" />
+          <label for="translation-toggle">{{ text['translation-toggle'] }}</label>
+        </div>
+        <div class="options-panel-option-with-range">
+          <input type="checkbox" id="side-by-side-toggle" />
+          <label for="side-by-side-toggle">{{ text['side-by-side-toggle'] }}</label>
+          <input type="range" id="side-by-side-latin-share" min="0.5" max="0.65" step="0.01" title="{{ text['side-by-side-latin-share'] }}" aria-label="{{ text['side-by-side-latin-share'] }}" />
+        </div>
+        {% endif %}
+        <div>
+          <input type="checkbox" id="chant-toggle" />
+          <label for="chant-toggle">{{ text['chant-toggle'] }}</label>
+        </div>
+        <div>
+          <input type="checkbox" id="play-chant-toggle" />
+          <label for="play-chant-toggle">{{ text['play-chant-toggle'] }}</label>
+        </div>
+        <div>
+          <input type="checkbox" id="priest-toggle" />
+          <label for="priest-toggle">{{ text['priest-toggle'] }}</label>
+        </div>
+        <div id="desired-select-wrapper" class="options-panel-section">
+          <div id="desired-select-container" class="options-panel-section">
+            <h3>{{ text['selection-title'] }}</h3>
+            {% for ambit_id, ambit_label, ambit_select, ambit_opt_tag in [['omnes', 'Officium', 'primarium', ''], ['diei', 'Officium diei', 'primarium', 'sine-ritibus'], ['officium-parvum-bmv', 'Officium Parvum B.M.V.', 'officium-parvum-bmv', ''], ['semper-cum-opbmv', 'Officium diei cum Officio Parvo B.M.V.', 'primarium', 'cum-opbmv']] %}
+              <div>
+                <input type="radio" name="desired" autocomplete="off" value="{{ ambit_id }}" id="desired-select-{{ ambit_id }}" data-select="{{ ambit_select }}" data-opt-tag="{{ ambit_opt_tag }}" />
+                <label for="desired-select-{{ ambit_id }}">{{ ambit_label }}</label>
+              </div>
+            {% endfor %}
           </div>
         </div>
-      </div>
-    </div>
-    <div id="ordo-panel-background" style="display: none">
-      <div id="ordo-panel-wrapper"{% if not mobile %} data-trap-focus{% endif %}>
-        <div id="ordo-panel">
-          <h2>{{ text['ordo-panel-title'] }}</h2>
-          <div id="ordo-date-controls">
-            <button id="ordo-date-previous" type="button" aria-label="{{ text['ordo-previous-day'] }}"><svg class="icon small-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg></button>
-            <input id="ordo-date-picker" type="date" value="{{ date }}" aria-label="{{ text['ordo-date'] }}">
-            <button id="ordo-date-next" type="button" aria-label="{{ text['ordo-next-day'] }}"><svg class="icon small-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></svg></button>
-          </div>
-          <h3>{{ text['ordo-daytime-title'] }}</h3>
-          <p><span id="ordo-daytime-primarium"></span> &mdash; <span id="ordo-daytime-primarium-rank"></span></p>
-          <div id="ordo-daytime-details"></div>
-          <h3>{{ text['ordo-evening-title'] }}</h3>
-          <p><span id="ordo-evening-primarium"></span> &mdash; <span id="ordo-evening-primarium-rank"></span></p>
-          <div id="ordo-evening-details"></div>
-          {# Paragraphs the page's script adds to a day's details only when they apply #}
-          <template id="ordo-psalmi-template">
-            <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-psalmi-label'] }}</span> <span class="ordo-section-names"></span></p>
-          </template>
-          <template id="ordo-commemorations-template">
-            <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-commemorations-label'] }}</span><br><span class="ordo-section-names"></span></p>
-          </template>
-          <template id="ordo-omissions-template">
-            <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-omissions-label'] }}</span><br><span class="ordo-section-names"></span></p>
-          </template>
-          <h3>{{ text['ordo-rites-title'] }}</h3>
-          <div id="ordo-rite-links">
-            {% for hour, hour_name in CURSUS_LINKS %}
-            {# Choosing a rite from the ordo is a deliberate choice of day, so it pins the page (hard navigation) #}
-            <p><a class="ordo-rite-link" href="/{{ locale }}/officium/{{ pdate }}{{ hour_select }}/{{ hour }}{{ hour_votives }}" data-rite-link="hard" data-occasion="{{ hour }}">{{ hour_name|safe }}</a></p>
+        <div class="options-panel-section">
+          <h3>{{ text['votive-office-select-title'] }}</h3>
+          <div id="votive-office-selection-inner" class="options-panel-section">
+            {% for votive, votive_name in [['de-sanctis-angelis', 'De Ss. Angelis.'], ['de-sanctis-apostolis', 'De Ss. Apostolis.'], ['de-joseph', 'De S. Joseph.'], ['de-eucharistiae-sacramento', 'De Ss. Eucharistiæ Sacramento.'], ['de-passione', 'De Passione D.N.J.C.'], ['de-immaculata-conceptione', 'De Immaculata Conceptione.']] %}
+              <div class="votive-office-entry">
+                <input type="checkbox" value="{{ votive }}" id="votive-select-{{ votive }}" data-votive="{{ votive }}" />
+                <label for="votive-select-{{ votive }}">{{ votive_name }}</label>
+              </div>
             {% endfor %}
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
+    <dialog id="ordo-panel-wrapper" class="overlay-panel" aria-labelledby="ordo-panel-title"{% if mobile %} popover{% else %} closedby="any"{% endif %}>
+      <div id="ordo-panel">
+        <h2 id="ordo-panel-title">{{ text['ordo-panel-title'] }}</h2>
+        <div id="ordo-date-controls">
+          <button id="ordo-date-previous" type="button" aria-label="{{ text['ordo-previous-day'] }}"><svg class="icon small-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg></button>
+          <input id="ordo-date-picker" type="date" value="{{ date }}" aria-label="{{ text['ordo-date'] }}">
+          <button id="ordo-date-next" type="button" aria-label="{{ text['ordo-next-day'] }}"><svg class="icon small-icon" width="16" height="16" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M180.24,132.24l-80,80a6,6,0,0,1-8.48-8.48L167.51,128,91.76,52.24a6,6,0,0,1,8.48-8.48l80,80A6,6,0,0,1,180.24,132.24Z"/></svg></button>
+        </div>
+        <h3>{{ text['ordo-daytime-title'] }}</h3>
+        <p><span id="ordo-daytime-primarium"></span> &mdash; <span id="ordo-daytime-primarium-rank"></span></p>
+        <div id="ordo-daytime-details"></div>
+        <h3>{{ text['ordo-evening-title'] }}</h3>
+        <p><span id="ordo-evening-primarium"></span> &mdash; <span id="ordo-evening-primarium-rank"></span></p>
+        <div id="ordo-evening-details"></div>
+        {# Paragraphs the page's script adds to a day's details only when they apply #}
+        <template id="ordo-psalmi-template">
+          <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-psalmi-label'] }}</span> <span class="ordo-section-names"></span></p>
+        </template>
+        <template id="ordo-commemorations-template">
+          <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-commemorations-label'] }}</span><br><span class="ordo-section-names"></span></p>
+        </template>
+        <template id="ordo-omissions-template">
+          <p class="ordo-section"><span class="ordo-section-label">{{ text['ordo-omissions-label'] }}</span><br><span class="ordo-section-names"></span></p>
+        </template>
+        <h3>{{ text['ordo-rites-title'] }}</h3>
+        <div id="ordo-rite-links">
+          {% for hour, hour_name in CURSUS_LINKS %}
+          {# Choosing a rite from the ordo is a deliberate choice of day, so it pins the page (hard navigation) #}
+          <p><a class="ordo-rite-link" href="/{{ locale }}/officium/{{ pdate }}{{ hour_select }}/{{ hour }}{{ hour_votives }}" data-rite-link="hard" data-occasion="{{ hour }}">{{ hour_name|safe }}</a></p>
+          {% endfor %}
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

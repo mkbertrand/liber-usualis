@@ -160,24 +160,27 @@
     white-space: nowrap;
   }
 
-  /* A sheet rising from the bottom bar */
+  /* A sheet rising from the bottom bar; a popover (see pray.jinja) */
   #hour-picker {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--second-bar-height);
+    inset: auto 0 var(--second-bar-height) 0;
+    width: auto;
+    margin: 0;
+    border: none;
+    color: inherit;
     max-height: calc(100vh - var(--top-bar-title-height) - var(--second-bar-height));
     overflow-y: auto;
     box-sizing: border-box;
-    display: flex;
     flex-direction: column;
     gap: 9px;
     padding: 9px 21px;
     background-color: var(--panel-background-color);
     box-shadow: var(--panel-shadow-upward);
     font-family: "Old Standard TT", times;
-    /* Above the banners and the rite, like the rites menu */
-    z-index: 3;
+  }
+
+  #hour-picker:popover-open {
+    display: flex;
   }
 
   #hour-picker-hours, #hour-picker-rites {

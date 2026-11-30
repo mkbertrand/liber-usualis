@@ -13,9 +13,18 @@
 	height: 100%;
 }
 
+#rites-menu-toggle-button {
+	anchor-name: --rites-menu-toggle-button;
+}
+
+/* A popover (see pray.jinja) under its button, left edges aligned, kept 8px inside the window */
 #rites-menu-wrapper {
-	/* left and top are set by the page's script to place it under its button */
 	position: fixed;
+	position-anchor: --rites-menu-toggle-button;
+	inset: auto;
+	top: calc(anchor(bottom) + 4px);
+	left: clamp(8px, anchor(left), 100vw - 8px - min(300px, 100vw - 36px));
+	margin: 0;
 	width: 300px;
 	max-width: calc(100vw - 36px);
 	box-sizing: border-box;
@@ -25,11 +34,20 @@
 	padding: 18px 20px;
 	font-family: "Old Standard TT", times;
 	color: var(--panel-text-color);
-	/* A dropdown over the rite and banners; same layer as the top bar */
-	z-index: 3;
-	display: flex;
 	flex-direction: column;
 	gap: 10px;
+}
+
+#rites-menu-wrapper:popover-open {
+	display: flex;
+}
+
+/* Without anchor positioning, under the second bar (where the button is) in the middle of the window */
+@supports not (anchor-name: --rites-menu-toggle-button) {
+	#rites-menu-wrapper {
+		top: calc(var(--top-bar-title-height) + var(--second-bar-height) + 4px);
+		left: calc(50vw - min(300px, 100vw - 36px) / 2);
+	}
 }
 
 .rites-menu-group {

@@ -6,46 +6,56 @@ import { RITE_TITLES } from './routing.js';
 import { makePath, officeHourPath } from '../../shared/js/rite-paths.js';
 import { canSay, riteLinksDate } from './pray-store.js';
 import { stopChantPlayback } from './gabc-chant.js';
-import { setShown, trapFocus, closeOnOutsideClick, positionUnderLeftAligned, labelFor } from './dom-bindings.js';
+import { setShown, labelFor } from './dom-bindings.js';
 import { OrdoModel } from '../../shared/js/ordo-model.js';
 import { bindOrdo } from '../../shared/js/ordo-view.js';
 
-// A panel shown over an overlay. Wrappers marked data-trap-focus (desktop only) trap focus and lock page scroll.
-function bindOverlayPanel(background, wrapper, toggleButton, isOpen, toggle, close) {
-  toggleButton.addEventListener('click', toggle);
-  closeOnOutsideClick(wrapper, isOpen, close, toggleButton);
-  let trapsFocus = wrapper.hasAttribute('data-trap-focus');
-  effect(() => {
-    let open = isOpen.value;
-    setShown(background, open);
-    if (open && trapsFocus) {
-      return trapFocus(wrapper);
-    }
+// The options and ordo panels are <dialog>s. On touch devices they are popovers, opened by their buttons'
+// popovertarget; elsewhere their buttons open them here as modal dialogs, which the browser keeps focus in and closes
+// on Escape or, with closedby="any", on a click outside. Either way setOpen hears every change.
+function bindOverlayPanel(panel, toggleButton, setOpen) {
+  if (panel.hasAttribute('popover')) {
+    panel.addEventListener('toggle', (event) => setOpen(event.newState == 'open'));
+    return;
+  }
+  toggleButton.addEventListener('click', () => {
+    panel.showModal();
+    setOpen(true);
   });
+  panel.addEventListener('close', () => setOpen(false));
+  // Without closedby (Safari), a click on the backdrop reaches the dialog itself, outside its box
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    panel.addEventListener('click', (event) => {
+      if (event.target != panel) return;
+      let box = panel.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+        panel.close();
+      }
+    });
+  }
 }
 
+function closeOverlayPanel(panel) {
+  if (panel.matches(':popover-open')) {
+    panel.hidePopover();
+  } else {
+    panel.close();
+  }
+}
+
+// A popover opened by its button and placed under it by rites-menu.css
 function bindRitesMenu(prayStore, displayStore) {
   let menu = document.getElementById('rites-menu-wrapper');
-  let toggleButton = document.getElementById('rites-menu-toggle-button');
-  toggleButton.addEventListener('click', displayStore.toggleRitesMenu);
-  closeOnOutsideClick(menu, displayStore.ritesMenuOpen, displayStore.closeRitesMenu, toggleButton);
-  // Fixed rather than inside the button's group, which scrolls sideways and would clip it; so it is placed under
-  // the button on opening and follows it if the window resizes or the group scrolls. Scrolling the page closes it.
-  let hoursGroup = document.getElementById('second-bar-center-aligned-container');
-  effect(() => {
-    let open = displayStore.ritesMenuOpen.value;
-    setShown(menu, open);
-    if (!open) return;
-    let reposition = () => positionUnderLeftAligned(menu, toggleButton);
-    reposition();
-    window.addEventListener('resize', reposition);
-    window.addEventListener('scroll', displayStore.closeRitesMenu, {passive: true});
-    hoursGroup.addEventListener('scroll', reposition);
-    return () => {
-      window.removeEventListener('resize', reposition);
-      window.removeEventListener('scroll', displayStore.closeRitesMenu);
-      hoursGroup.removeEventListener('scroll', reposition);
-    };
+  // Scrolling the page closes it: on wide screens its button scrolls away with the second bar, under the top bar
+  let closeMenu = () => menu.hidePopover();
+  menu.addEventListener('toggle', (event) => {
+    let open = event.newState == 'open';
+    displayStore.setRitesMenuOpen(open);
+    if (open) {
+      window.addEventListener('scroll', closeMenu, {passive: true});
+    } else {
+      window.removeEventListener('scroll', closeMenu);
+    }
   });
 
   // Every copy of the rite links: in this menu and in the hour picker
@@ -54,7 +64,10 @@ function bindRitesMenu(prayStore, displayStore) {
       let params = prayStore.contentParams.value;
       link.href = makePath({...params, date: riteLinksDate(params, prayStore.navigationType.value, prayStore.now.value), prayerType: link.dataset.prayerType, select: link.dataset.select, occasion: link.dataset.occasion});
     });
-    link.addEventListener('click', displayStore.closeRitesMenu);
+  }
+  // They navigate within the page, so the menu stays open unless closed here
+  for (let link of menu.querySelectorAll('.rite-link')) {
+    link.addEventListener('click', closeMenu);
   }
 }
 
@@ -305,14 +318,16 @@ function bindOrdoPanel(prayStore, displayStore) {
     let session = untracked(() => new OrdoPanelSession(prayStore.contentParams.value));
     return () => session[Symbol.dispose]();
   });
+  // They navigate within the page, so the panel stays open unless closed here
+  let panel = document.getElementById('ordo-panel-wrapper');
   for (let link of document.querySelectorAll('.ordo-rite-link')) {
-    link.addEventListener('click', displayStore.closeOrdoPanel);
+    link.addEventListener('click', () => closeOverlayPanel(panel));
   }
 }
 
 export function bindPrayPage(prayStore, liturgyStore, displayStore) {
-  bindOverlayPanel(document.getElementById('options-panel-background'), document.getElementById('options-panel-wrapper'), document.getElementById('options-gear-button'), displayStore.optionsPanelOpen, displayStore.toggleOptionsPanel, displayStore.closeOptionsPanel);
-  bindOverlayPanel(document.getElementById('ordo-panel-background'), document.getElementById('ordo-panel-wrapper'), document.getElementById('ordo-panel-toggle-button'), displayStore.ordoPanelOpen, displayStore.toggleOrdoPanel, displayStore.closeOrdoPanel);
+  bindOverlayPanel(document.getElementById('options-panel-wrapper'), document.getElementById('options-gear-button'), displayStore.setOptionsPanelOpen);
+  bindOverlayPanel(document.getElementById('ordo-panel-wrapper'), document.getElementById('ordo-panel-toggle-button'), displayStore.setOrdoPanelOpen);
   bindRitesMenu(prayStore, displayStore);
   bindRite(prayStore, displayStore);
   bindNextHour(prayStore);
@@ -350,23 +365,17 @@ function bindReturnToCurrent(prayStore) {
 }
 
 // The bottom bar's hour picker: a sheet of the day's hours and the other rites, used instead of the second bar's
-// row of hours on narrow screens
+// row of hours on narrow screens. A popover opened by the hour picker button.
 function bindHourPicker(prayStore, displayStore) {
-  let button = document.getElementById('hour-picker-button');
   let sheet = document.getElementById('hour-picker');
   let current = document.getElementById('hour-picker-current');
-  button.addEventListener('click', displayStore.toggleHourPicker);
-  closeOnOutsideClick(sheet, displayStore.hourPickerOpen, displayStore.closeHourPicker, button);
-  // Choosing anything in the sheet (an hour, a rite, returning to the current hour) closes it
+  sheet.addEventListener('toggle', (event) => displayStore.setHourPickerOpen(event.newState == 'open'));
+  // Choosing anything in the sheet (an hour, a rite, returning to the current hour) closes it, since its links
+  // navigate within the page
   sheet.addEventListener('click', (event) => {
     if (event.target.closest('a, button')) {
-      displayStore.closeHourPicker();
+      sheet.hidePopover();
     }
-  });
-  effect(() => {
-    let open = displayStore.hourPickerOpen.value;
-    setShown(sheet, open);
-    button.setAttribute('aria-expanded', open);
   });
   effect(() => {
     let occasion = prayStore.contentParams.value.occasion;

@@ -465,7 +465,10 @@
      nothing.
    - =frontend/pray/js/pray-display.js= (=makeDisplayStore()=) owns display-only
      state: the persisted display toggles (stored under a legacy =_x_=-prefixed
-     =localStorage= key) and which panels and menus are open.
+     =localStorage= key) and which panels and menus are open. The browser opens and
+     closes those (they are popovers and dialogs); =pray-view.js= reports each
+     change to the store, whose signals the ordo panel's session and the bars'
+     collapsing read.
    - =frontend/shared/js/ordo-model.js= defines =OrdoModel= (=createModel=), the
      ordo's browsing state: a date and votives given when it is created, and the
      =/api/ordo= responses for that date's diurnal and vesperal offices.
@@ -487,8 +490,18 @@
      keep the current navigation type: hard keeps the chosen rite on reload, while
      soft lets a reload move on to a more relevant rite. A link may name a type with
      =data-rite-link="hard"= or ="soft"=; links followed from the ordo panel are
-     hard. =frontend/pray/js/dom-bindings.js= provides the generic show/hide,
-     focus-trap, outside-click, and positioning helpers.
+     hard. =frontend/pray/js/dom-bindings.js= provides the generic show/hide and
+     label helpers.
+   - The rites menu and the hour picker's sheet are native =popover= elements
+     opened by =popovertarget= buttons, so the browser handles outside clicks,
+     Escape, and focus return; the rites menu is placed under its button with CSS
+     anchor positioning. The options and ordo panels are =<dialog>= elements: on
+     touch devices (the server's =mobile= flag) popovers, sheets between the bars
+     that leave the page usable; elsewhere =pray-view.js= opens them with
+     =showModal()=, so the browser keeps focus inside, makes the page inert, and
+     closes them on Escape or, through =closedby="any"= (with a small fallback where
+     it is unsupported), a click outside. Their links navigate in-page, so
+     =pray-view.js= closes a menu or panel when one of its links is followed.
    - On narrow screens (below the compact top bar's 1140px breakpoint) the second
      bar moves to the bottom and shows an hour picker in place of its row of hours.
      The picker's sheet holds the day's hours, the anticipated Matins, "Return to

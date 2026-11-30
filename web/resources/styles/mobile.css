@@ -16,17 +16,3 @@
 #next-hour-button-container {
 	padding: 0 30px 60px 30px;
 }
-
-/* Touch devices get the panels as a sheet between the bars at every width, including wide tablets where the second
-   bar stays at the top */
-#options-panel-wrapper, #ordo-panel-wrapper {
-	position: absolute;
-	inset: 0;
-	transform: none;
-	width: auto;
-	max-width: none;
-	min-height: 0;
-	max-height: none;
-	border-radius: 0;
-	box-shadow: none;
-}
