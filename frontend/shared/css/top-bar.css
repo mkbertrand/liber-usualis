@@ -242,6 +242,13 @@
   top: calc(anchor(top) - 5px);
   right: calc(anchor(left) + 8px);
   min-width: 140px;
+  position-try-fallbacks: --locale-menu-below-button;
+}
+
+/* On screens too narrow for it beside the main menu (320px phones), below its button instead, right edges aligned */
+@position-try --locale-menu-below-button {
+  top: calc(anchor(bottom) + 4px);
+  right: anchor(right);
 }
 
 /* Without anchor positioning, it opens over the main menu instead */
