@@ -433,9 +433,11 @@
    state is held in =@preact/signals-core= signals:
 
    - =frontend/shared/js/liturgy-store.js= (=makeLiturgyStore()=) owns liturgical
-     preferences shared across pages: currently the preferred votive offices,
-     persisted in =localStorage= under =votivePreferences= and changed through
-     =setVotives()= and =toggleVotive()=. It knows nothing of any page; each page's
+     preferences shared across pages: the preferred votive offices, persisted in
+     =localStorage= under =votivePreferences= and changed through =setVotives()=
+     and =toggleVotive()=, and the chosen office (=select=: =primarium= or
+     =officium-parvum-bmv=, =null= until chosen), persisted under
+     =selectPreference= and changed through =setSelect()=. It knows nothing of any page; each page's
      entry script that needs it creates it (=pray.js= passes it to the pray store
      and the bindings; the ordo page reads its votives).
    - =frontend/pray/js/pray-store.js= (=makePrayStore(liturgyStore)=) owns rite and
@@ -452,7 +454,11 @@
      =setNavigationType=, =init=, =handlePopstate=) perform the history, cookie,
      storage, and =/api/rite= side effects; =init()= sends a bare =/pray= visit to
      the most relevant rite (=bestHour()=), which takes its votives from the liturgy
-     store's preference. The URL's =v= parameter decides the votives of the rite
+     store's preference and its office from =preferredSelect()= (the liturgy
+     store's choice, or else that of the last hour prayed); =setDesired= saves the
+     choice. The =opt= cookie is written with =document.cookie= (=optCookie()=) for
+     a year, and =init()= rewrites it on every visit, so it outlasts the browser
+     session. The URL's =v= parameter decides the votives of the rite
      shown; =toggleVotive= saves the new preference to the liturgy store and then
      navigates to the rite with those votives. =/api/rite= responses are kept by
      date and occasion for the current context (locale, select, votives, and the

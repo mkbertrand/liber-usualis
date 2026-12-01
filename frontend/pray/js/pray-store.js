@@ -120,31 +120,26 @@ export function makePrayStore(liturgyStore) {
     await loadRite(path);
   }
 
-  async function setOpt(tags) {
+  function setOpt(tags) {
     opt.value = tags;
-    let cookie = tags.filter(t => t).join('+');
-    if (cookie) {
-      // cookieStore defaults to strict, which withholds the cookie from page loads reached from another site
-      await cookieStore.set({name: 'opt', value: cookie, path: '/', sameSite: 'lax'});
-    } else {
-      await cookieStore.delete({name: 'opt', path: '/'});
-    }
+    document.cookie = optCookie(tags);
   }
 
   function bestHour() {
     let locale = window.location.pathname.match(/^\/([a-z]{2})\//)?.[1] || 'en';
     let currentNow = now.value;
+    let select = preferredSelect(liturgyStore.select.value, lastCursusHour.value);
     if (lastCursusHour.value === null || !canIncrementHour(lastCursusHour.value, currentNow)) {
       return {
         locale: locale,
         prayerType: 'officium',
         date: currentNow.toPlainDate(),
-        select: 'primarium',
+        select: select,
         occasion: suggestOccasion(currentNow),
         votives: liturgyStore.votives.value
       }
     } else {
-      return {...nextHour(lastCursusHour.value), locale: locale, prayerType: 'officium', votives: liturgyStore.votives.value };
+      return {...nextHour(lastCursusHour.value), locale: locale, prayerType: 'officium', select: select, votives: liturgyStore.votives.value };
     }
   }
 
@@ -159,7 +154,7 @@ export function makePrayStore(liturgyStore) {
     },
     contentParams: contentParams,
     // Null until a rite is on the page (a bare /pray visit before its first rite loads)
-    nextHourButton: computed(() => isRitePath(ritePath.value) ? nextHourTarget(riteParams.value, lastCursusHour.value, now.value, riteNavigationType.value) : null),
+    nextHourButton: computed(() => isRitePath(ritePath.value) ? nextHourTarget(riteParams.value, lastCursusHour.value, now.value, riteNavigationType.value, preferredSelect(liturgyStore.select.value, lastCursusHour.value)) : null),
     navigateRite: navigateRite,
     // Starts fetching a rite the reader is about to choose. A rite of another context is left alone, so merely
     // pointing at it doesn't discard the current context's rites.
@@ -181,8 +176,12 @@ export function makePrayStore(liturgyStore) {
       });
       history.replaceState({...history.state, navigationType: newNavigationType}, '');
     },
-    // Redirects a bare /pray visit to the most relevant rite, and loads a rite the server left out
+    // Redirects a bare /pray visit to the most relevant rite, and loads a rite the server left out. Rewrites the opt
+    // cookie too, so a reader who keeps coming back keeps it, and one saved as a session cookie becomes a lasting one.
     init: () => {
+      if (opt.value.length) {
+        setOpt(opt.value);
+      }
       if (!isRitePath(window.location.pathname)) {
         navigateRite(makePath(bestHour()), 'soft', 'replace');
       } else if (!serverRendered) {
@@ -220,11 +219,13 @@ export function makePrayStore(liturgyStore) {
       liturgyStore.toggleVotive(tag);
       await navigateRite(makePath({...current, votives: liturgyStore.votives.value}));
     },
+    // The reader's choice of office, saved so that a bare /pray visit (bestHour()) opens it again
     setDesired: async (select, optTag) => {
       let current = contentParams.value;
       let tags = opt.value.filter(t => t == 'privata');
       if (optTag) tags.push(optTag);
-      await setOpt(tags);
+      setOpt(tags);
+      liturgyStore.setSelect(select);
       if (current.select != select) {
         await navigateRite(makePath({...current, select: select}));
       } else {
@@ -233,10 +234,30 @@ export function makePrayStore(liturgyStore) {
     },
     togglePriest: async () => {
       let tags = opt.value.includes('privata') ? opt.value.filter(t => t != 'privata') : [...opt.value, 'privata'];
-      await setOpt(tags);
+      setOpt(tags);
       await loadRite(displayPath.value);
     }
   }
+}
+
+// A year, renewed on every visit (init()). Without a lifetime it would be a session cookie, which browsers delete when
+// they close, and mobile browsers whenever the system stops them.
+const OPT_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+// The document.cookie assignment that saves the opt tags, read by the server, or deletes the cookie when there are
+// none. document.cookie rather than cookieStore, which Safari lacks before 18.4.
+export function optCookie(tags) {
+  let value = tags.filter(t => t).join('+');
+  // Lax, not strict, so the cookie is sent with page loads reached from another site
+  return value
+    ? `opt=${value}; path=/; max-age=${OPT_COOKIE_MAX_AGE_SECONDS}; samesite=lax`
+    : 'opt=; path=/; max-age=0; samesite=lax';
+}
+
+// The office a bare /pray visit opens: the one the reader chose, or, if they chose before choices were saved, that of
+// the last hour they prayed
+export function preferredSelect(savedSelect, lastCursusHour) {
+  return savedSelect ?? lastCursusHour?.select ?? 'primarium';
 }
 
 // The next moment canSay's answer can change: midnight, when the date moves on, and 14:00, from which the next day's
@@ -266,10 +287,13 @@ export function canIncrementHour(current, now) {
 }
 
 // What the next-hour button offers: the hour after the current one when on a cursus hour, otherwise the hour
-// after the last one prayed (today's Matins and Lauds counts as prayed when none has been recorded yet). Hard navigation
-// pins the reader to the rite they chose, so the next hour is never offered there.
-export function nextHourTarget(current, lastCursusHour, now, navigationType) {
-  let reference = isCursus(current) ? current : lastCursusHour ?? {...current, prayerType: 'officium', date: now.toPlainDate(), select: 'primarium', occasion: 'matutinum-laudes', votives: []};
+// after the last one prayed (today's Matins and Lauds counts as prayed when none has been recorded yet), in the office
+// the reader prefers (preferredSelect()). Hard navigation pins the reader to the rite they chose, so the next hour is
+// never offered there.
+export function nextHourTarget(current, lastCursusHour, now, navigationType, select = 'primarium') {
+  let reference = isCursus(current)
+    ? current
+    : {...(lastCursusHour ?? {...current, prayerType: 'officium', date: now.toPlainDate(), occasion: 'matutinum-laudes', votives: []}), select: select};
   let target = nextHour(reference);
   return {
     // Stored hours carry no locale, and ones recorded before prayerType was stored lack it; the cursus is always the Office
