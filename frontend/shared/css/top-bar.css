@@ -28,11 +28,23 @@
 	height: 100%;
 }
 
+/* A popover (see top-bar.jinja), shown in the bar itself on wide screens: these undo the browser's popover styles
+   and its hiding of a closed popover */
 #top-bar-menu {
   flex: 1;
   display: flex;
   justify-content: space-between;
   gap: var(--menu-element-gap);
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: visible;
+  color: inherit;
+  background-color: transparent;
 }
 
 #top-bar-menu-button {
@@ -63,10 +75,11 @@
     transform: translateX(-50%);
   }
 
+  /* Opened by the menu button, as a dropdown under the bar's left end */
   #top-bar-menu {
     display: none;
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: calc(var(--top-bar-title-height) - 1px);
     left: 0;
     width: min(320px, 100%);
     box-sizing: border-box;
@@ -80,7 +93,7 @@
     box-shadow: var(--panel-shadow);
   }
 
-  .top-bar-menu-open #top-bar-menu {
+  #top-bar-menu:popover-open {
     display: flex;
   }
 
@@ -120,6 +133,15 @@
 
   .bars-collapsed #top-bar-menu-button, .bars-collapsed #more-menu-button {
     padding: 8px;
+  }
+
+  /* The menus are fixed rather than inside the bar, so they move up with it */
+  .bars-collapsed #top-bar-menu {
+    top: calc(var(--top-bar-compact-height) - 1px);
+  }
+
+  .bars-collapsed #more-menu {
+    top: calc(var(--top-bar-compact-height) - 3px);
   }
 }
 
@@ -174,46 +196,60 @@
   background-color: #1a8417;
 }
 
-/* Three dots menu at the right end of the bar: feedback, theme, and language */
+/* Three dots menu at the right end of the bar: feedback, theme, and language. Both menus are popovers (see
+   top-bar.jinja), so they are positioned against the window rather than their buttons. */
 #more-menu-container {
-  position: relative;
   display: inline-flex;
   align-items: center;
 }
 
 #more-menu, #locale-menu {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
+  position: fixed;
+  inset: auto;
+  margin: 0;
   padding: 4px;
+  color: var(--panel-text-color);
   background-color: var(--panel-background-color);
   border: 1px solid var(--border-color);
   border-radius: var(--component-border-radius);
   box-shadow: var(--panel-shadow);
 }
 
-#more-menu {
-  top: calc(100% + 4px);
-  right: 0;
-  min-width: 180px;
-}
-
-/* Opens to the left of the main menu, since that menu is at the right edge of the screen, level with its button */
-#locale-selector {
-  position: relative;
+#more-menu:popover-open, #locale-menu:popover-open {
   display: flex;
   flex-direction: column;
 }
 
+/* Under the bar, its right edge in line with the bar's padding */
+#more-menu {
+  top: calc(var(--top-bar-title-height) - 6px);
+  right: 9px;
+  min-width: 180px;
+}
+
+#locale-selector {
+  display: flex;
+  flex-direction: column;
+}
+
+#locale-selector-button {
+  anchor-name: --locale-selector-button;
+}
+
+/* Opens to the left of the main menu, since that menu is at the right edge of the screen, level with its button */
 #locale-menu {
-  top: -5px;
-  right: calc(100% + 8px);
+  position-anchor: --locale-selector-button;
+  top: calc(anchor(top) - 5px);
+  right: calc(anchor(left) + 8px);
   min-width: 140px;
 }
 
-/* The display rule above would otherwise override the hidden attribute */
-#more-menu[hidden], #locale-menu[hidden] {
-  display: none;
+/* Without anchor positioning, it opens over the main menu instead */
+@supports not (anchor-name: --locale-selector-button) {
+  #locale-menu {
+    top: calc(var(--top-bar-title-height) - 6px);
+    right: 9px;
+  }
 }
 
 /* Links and buttons alike; pages' own link styles (generic.css sets a size on every link) don't reach the menu */

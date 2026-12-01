@@ -47,7 +47,7 @@ def test_more_menu_holds_feedback_theme_and_locales() -> None:
         assert 'site-footer' not in text, path
 
 def test_only_the_pray_page_collapses_the_top_bar_itself() -> None:
-    shared_script = "bar.classList.contains('top-bar-menu-open') || !moreMenu.hidden"
+    shared_script = "const menuOpen = bar.querySelector(':popover-open') != null;"
     assert shared_script in client.get('/en/about').text
     assert shared_script not in client.get(f'/en/officium/{date.today()}/prima').text
 
