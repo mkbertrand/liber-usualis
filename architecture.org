@@ -458,7 +458,13 @@
      store's choice, or else that of the last hour prayed); =setDesired= saves the
      choice. The =opt= cookie is written with =document.cookie= (=optCookie()=) for
      a year, and =init()= rewrites it on every visit, so it outlasts the browser
-     session. The URL's =v= parameter decides the votives of the rite
+     session. A page can outlive a change of settings made in another tab or a
+     later visit (a second tab, or a page kept in the back/forward cache), so
+     =pray.js= has each store read its saved settings again (=refreshSaved()=)
+     when the page is shown again, regains the focus, or another tab saves to
+     storage; the pray store loads the rite again if the =opt= cookie changed. The
+     options panel's inputs are =autocomplete="off"=, so browsers don't restore
+     remembered states over the saved ones on Back and Forward. The URL's =v= parameter decides the votives of the rite
      shown; =toggleVotive= saves the new preference to the liturgy store and then
      navigates to the rite with those votives. =/api/rite= responses are kept by
      date and occasion for the current context (locale, select, votives, and the

@@ -14,6 +14,15 @@ function dayTitle(rite) {
   return match ? match[1].replace(/\.$/, '') : '';
 }
 
+function readLastCursusHour() {
+  try {
+    let lastCompleted = JSON.parse(localStorage.getItem('lastCursusHour') || 'null');
+    return lastCompleted ? {...lastCompleted, date: Temporal.PlainDate.from(lastCompleted.date)} : null;
+  } catch {
+    return null;
+  }
+}
+
 export function makePrayStore(liturgyStore) {
   // Always a rite path once init() has run, since a bare /pray visit is immediately redirected; bindings rely on this
   const displayPath = signal(window.location.pathname + window.location.search);
@@ -22,21 +31,11 @@ export function makePrayStore(liturgyStore) {
   const main = document.querySelector('main');
   const serverRendered = main.dataset.serverRendered == 'true';
   const rite = signal(main.innerHTML);
-  const opt = signal((() => {
-    let optMatch = document.cookie.match(/(?:^|;\s*)opt=([^;]*)/);
-    return optMatch ? decodeURIComponent(optMatch[1]).split('+').filter(t => t) : [];
-  })());
+  const opt = signal(optTags(document.cookie));
   // Null suggests that a hardlink was manually pasted into the browser. This is handled within the user flow and is 'corrected' over to either hard or soft.
   const navigationType = signal(history.state?.navigationType ?? null);
 
-  const lastCursusHour = signal((() => {
-    try {
-      let lastCompleted = JSON.parse(localStorage.getItem('lastCursusHour') || 'null');
-      return lastCompleted ? {...lastCompleted, date: Temporal.PlainDate.from(lastCompleted.date)} : null;
-    } catch {
-      return null;
-    }
-  })());
+  const lastCursusHour = signal(readLastCursusHour());
   const now = signal(Temporal.Now.plainDateTimeISO());
 
   const contentParams = computed(() => contentParameters(displayPath.value));
@@ -188,6 +187,20 @@ export function makePrayStore(liturgyStore) {
         loadRite(displayPath.value);
       }
     },
+    // Takes up what another tab, or a later visit, saved since this page read it: a page kept open (or brought back
+    // by Back and Forward) would otherwise show, and toggle from, out-of-date settings. The rite depends on the opt
+    // cookie, so it is loaded again if that changed.
+    refreshSaved: async () => {
+      let lastSaved = readLastCursusHour();
+      if (JSON.stringify(lastSaved) != JSON.stringify(lastCursusHour.value)) {
+        lastCursusHour.value = lastSaved;
+      }
+      let saved = optTags(document.cookie);
+      if (saved.join('+') != opt.value.join('+')) {
+        opt.value = saved;
+        await loadRite(displayPath.value);
+      }
+    },
     // Back/forward only re-displays the entry; it must not push a new one
     handlePopstate: async () => {
       if (!isRitePath(window.location.pathname)) {
@@ -243,6 +256,12 @@ export function makePrayStore(liturgyStore) {
 // A year, renewed on every visit (init()). Without a lifetime it would be a session cookie, which browsers delete when
 // they close, and mobile browsers whenever the system stops them.
 const OPT_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
+
+// The opt tags in a document.cookie string
+export function optTags(cookies) {
+  let optMatch = cookies.match(/(?:^|;\s*)opt=([^;]*)/);
+  return optMatch ? decodeURIComponent(optMatch[1]).split('+').filter(t => t) : [];
+}
 
 // The document.cookie assignment that saves the opt tags, read by the server, or deletes the cookie when there are
 // none. document.cookie rather than cookieStore, which Safari lacks before 18.4.

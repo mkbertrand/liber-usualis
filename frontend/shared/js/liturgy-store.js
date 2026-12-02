@@ -34,6 +34,15 @@ export function makeLiturgyStore() {
     setSelect: (newSelect) => {
       writeJSON('selectPreference', newSelect);
       select.value = newSelect;
+    },
+    // Takes up what another tab saved since this page read it, so a change here doesn't start from (and save) an
+    // out-of-date list
+    refreshSaved: () => {
+      let savedVotives = readJSON('votivePreferences', []);
+      if (JSON.stringify(savedVotives) != JSON.stringify(votives.value)) {
+        votives.value = savedVotives;
+      }
+      select.value = readJSON('selectPreference', null);
     }
   };
 }

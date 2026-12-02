@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { nextHourTarget, optCookie, preferredSelect } from '../pray-store.js';
+import { nextHourTarget, optCookie, optTags, preferredSelect } from '../pray-store.js';
 
 // Hard navigation never consults the clock, so a plain string stands in for the Temporal.PlainDate, and no time is
 // given
@@ -43,4 +43,12 @@ test('optCookie saves the tags for a year, readable from every page, and deletes
 	assert.equal(optCookie(['privata', 'cum-opbmv']), 'opt=privata+cum-opbmv; path=/; max-age=31536000; samesite=lax');
 	assert.equal(optCookie(['', 'privata']), 'opt=privata; path=/; max-age=31536000; samesite=lax');
 	assert.equal(optCookie([]), 'opt=; path=/; max-age=0; samesite=lax');
+});
+
+// refreshSaved() compares these with the tags in memory, to notice a change made in another tab
+test('optTags reads the tags out of every cookie', () => {
+	assert.deepEqual(optTags('theme=dark; opt=privata+cum-opbmv; other=1'), ['privata', 'cum-opbmv']);
+	assert.deepEqual(optTags('opt=privata'), ['privata']);
+	assert.deepEqual(optTags('notopt=privata'), []);
+	assert.deepEqual(optTags(''), []);
 });

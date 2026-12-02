@@ -66,6 +66,14 @@ export function makeDisplayStore() {
     setHourPickerOpen: (open) => {
       hourPickerOpen.value = open;
     },
+    // Takes up what another tab saved since this page read it; otherwise this page's next change would save its
+    // out-of-date parameters over the other tab's
+    refreshSaved: () => {
+      let saved = {...DEFAULT_DISPLAY_PARAMETERS, ...readJSON(DISPLAY_PARAMETERS_KEY, {})};
+      if (JSON.stringify(saved) != JSON.stringify(displayParameters.value)) {
+        displayParameters.value = saved;
+      }
+    },
     // Saves the display parameters whenever they change
     persist: () => {
       effect(() => writeJSON(DISPLAY_PARAMETERS_KEY, displayParameters.value));

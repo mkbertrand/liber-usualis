@@ -27,10 +27,26 @@ effect(() => {
   let timeout = setTimeout(store.updateNow, store.now.value.until(nextCanSayChange(store.now.value)).total('milliseconds'));
   return () => clearTimeout(timeout);
 });
+// Settings can be changed in another tab, or on a later visit, while this page stays open or waits in the
+// back/forward cache. They are read again whenever the page may have missed a change: when it is shown again, gets the
+// focus back, or another tab saves to storage (which fires no event for the opt cookie, so focus and showing cover it).
+function refreshSaved() {
+  liturgyStore.refreshSaved();
+  display.refreshSaved();
+  store.refreshSaved();
+}
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    refreshSaved();
+  }
+});
+window.addEventListener('focus', refreshSaved);
+window.addEventListener('storage', refreshSaved);
 // Timers in a hidden tab can be delayed, so the clock is caught up whenever the page is shown again
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState == 'visible') {
     store.updateNow();
+    refreshSaved();
   }
 });
 
