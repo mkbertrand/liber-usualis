@@ -296,7 +296,10 @@ def kalendar(bookshelf: pathlib.Path, year: int) -> Kalendar:
 
     i = date(year, 1, 1)
     while not i == date(year + 1, 1, 1):
-        kal.add_entry(i, {'tempus', menses[i.month - 1], latindate(i)})
+        entry = {'tempus', menses[i.month - 1], latindate(i)}
+        if leapyear(year):
+            entry |= {'anno-bissextili'}
+        kal.add_entry(i, entry)
         i = i + timedelta(days=1)
     for i in range(0, 13):
         if i == 0:
