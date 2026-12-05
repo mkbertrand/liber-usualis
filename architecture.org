@@ -547,7 +547,11 @@
    =web/resources/dist/pray.js=; pray-page styles are bundled from
    =frontend/pray/css/pray.css= into =web/resources/dist/pray.css=. Site-wide styles
    (fonts, theme variables, top bar, shared components) are bundled from
-   =frontend/shared/css/style.css= into =web/resources/dist/style.css=. Unbundled
+   =frontend/shared/css/style.css= into =web/resources/dist/style.css=. Templates
+   link these through =versioned_resource()=, which appends the file's MD5 as
+   the =v= query parameter; the font URLs in =frontend/shared/css/font-faces.css=
+   carry the same =?v={md5}= by hand, to be updated whenever a font file changes.
+   Unbundled
    per-page styles live in =web/resources/styles/=, and
    =web/resources/styles/pray-mobile.css= is added for mobile user agents.
 

@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url('/resources/fonts/OldStandardTT-Regular.woff2') format('woff2');
+  src: url('/resources/fonts/OldStandardTT-Regular.woff2?v=f893424332414cc7328baab5f5c9f7d0') format('woff2');
   unicode-range: U+0000-00FF,U+0100-024F,U+0301,U+1E00-1EFF,U+2018-201E,U+2020,U+211F,U+2123;
 }
 
@@ -12,7 +12,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: block;
-  src: url('/resources/fonts/OldStandardTT-Italic.woff2') format('woff2');
+  src: url('/resources/fonts/OldStandardTT-Italic.woff2?v=6436d192164d7f5c5e5584d9af40db6d') format('woff2');
   unicode-range: U+0000-00FF,U+0100-024F,U+0301,U+1E00-1EFF,U+2018-201E,U+2020,U+211F,U+2123;
 }
 
@@ -21,7 +21,7 @@
   font-style: normal;
   font-weight: bold;
   font-display: block;
-  src: url('/resources/fonts/OldStandardTT-Bold.woff2') format('woff2');
+  src: url('/resources/fonts/OldStandardTT-Bold.woff2?v=521f3dbf16fe152c037d97da52de07d8') format('woff2');
   unicode-range: U+0000-00FF,U+0100-024F,U+0301,U+1E00-1EFF,U+2018-201E,U+2020,U+211F,U+2123;
 }
 
@@ -31,7 +31,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url('/resources/fonts/FreeSerif-Crosses.woff2') format('woff2');
+  src: url('/resources/fonts/FreeSerif-Crosses.woff2?v=aa8973cb108b73f9ec3a52a59317e747') format('woff2');
   unicode-range: U+2719,U+2720;
 }
 
@@ -40,7 +40,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: block;
-  src: url('/resources/fonts/FreeSerif-Crosses.woff2') format('woff2');
+  src: url('/resources/fonts/FreeSerif-Crosses.woff2?v=aa8973cb108b73f9ec3a52a59317e747') format('woff2');
   unicode-range: U+2719,U+2720;
 }
 
@@ -49,6 +49,6 @@
   font-style: normal;
   font-weight: bold;
   font-display: block;
-  src: url('/resources/fonts/FreeSerif-Bold-Crosses.woff2') format('woff2');
+  src: url('/resources/fonts/FreeSerif-Bold-Crosses.woff2?v=1c082966438a1d462636b2a3fcdcfe75') format('woff2');
   unicode-range: U+2719,U+2720;
 }
