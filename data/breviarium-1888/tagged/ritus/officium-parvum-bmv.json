@@ -417,7 +417,13 @@
 		"datum":[["bmv-sabbatum","laudes","antiphona","antiphona-benedictus","in-tempore-paschali"]]
 	},
 	{
-		"tags":["capitulum","officium-parvum-bmv"],
+		"tags":[
+      ["capitulum","prima","officium-parvum-bmv"],
+      ["capitulum","tertia","officium-parvum-bmv"],
+      ["capitulum","sexta","officium-parvum-bmv"],
+      ["capitulum","nona","officium-parvum-bmv"],
+      ["capitulum","completorium","officium-parvum-bmv"]
+    ],
 		"caput":"Capitulum & Versiculus."
 	}
 ]

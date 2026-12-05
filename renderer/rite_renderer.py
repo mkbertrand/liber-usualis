@@ -146,7 +146,7 @@ class RiteRenderer:
     def do_headering(self, element: RiteElement, uniquelyhas: Callable[[str], bool]) -> None:
         # Apply headers (added during a superimposition step) where relevant.
         caput = element.get('caput') if isinstance(element, dict) else None
-        if caput is not None and any(t not in ('caput', 'sectio', 'annotatio') and uniquelyhas(t) for t in caput['tags']):
+        if caput is not None and any(t not in ('caput', 'sectio', 'annotatio') and uniquelyhas(t) for t in caput['tags']) and not ('capitulum' in caput['tags'] and not uniquelyhas('capitulum')):
             header = unpack(caput)
             # Composite names (e.g. "Dominica " + basis-nominis) unpack to their parts
             if isinstance(header, list) and all(isinstance(part, str) for part in header):
