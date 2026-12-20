@@ -32,6 +32,14 @@ let
     '';
   };
   domain = config.libu.domain;
+
+  # Replaces the include proxy_params
+  proxyHeaders = ''
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  '';
 in
 {
   options.libu.domain = lib.mkOption {
@@ -128,6 +136,14 @@ in
       # recommendedProxySettings = true;
       # recommendedTlsSettings = true;
 
+      # Per-client limit on the routes that render a rite: each new date and hour is an uncached render that can take
+      # seconds of CPU, so one crawler walking the sitemaps can saturate the server. The burst lets a reader's page
+      # load and hover prefetches of /api/rite through at once.
+      appendHttpConfig = ''
+        limit_req_zone $binary_remote_addr zone=rite_render:10m rate=30r/m;
+        limit_req_status 429;
+      '';
+
       virtualHosts = {
 
         #                 # this is the catch-all host for local testing
@@ -150,16 +166,18 @@ in
           forceSSL = true; # Redirect HTTP to HTTPS
 
           # Proxy to the application
-          locations."/".proxyPass = "http://127.0.0.1:8080";
+          locations."/" = {
+            proxyPass = "http://127.0.0.1:8080";
+            extraConfig = proxyHeaders;
+          };
 
-          # If you need to include additional proxy parameters
-          locations."/".extraConfig = ''
-            # This replaces the include proxy_params;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-          '';
+          # Rite pages and the API, rate limited per client
+          locations."~ ^/(api/|[^/]+/(officium|ritus)/)" = {
+            proxyPass = "http://127.0.0.1:8080";
+            extraConfig = ''
+              limit_req zone=rite_render burst=30 nodelay;
+            '' + proxyHeaders;
+          };
         };
 
         # Redirect www to non-www
